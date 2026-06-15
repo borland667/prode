@@ -1919,6 +1919,11 @@ async function getScoringContext(tournamentId) {
     id: match.id,
     winner: match.winner,
     round: match.round.name,
+    // Carry the actual participants so the scoring engine can apply the
+    // skip rule for matches whose seeding turned out different from the
+    // user's predicted group placement (see api/scoring.cjs).
+    selectedHomeTeamId: match.selectedHomeTeamId || null,
+    selectedAwayTeamId: match.selectedAwayTeamId || null,
   }));
 
   return {
@@ -1942,6 +1947,10 @@ function serializeLeaderboardPlayer(user, score) {
     groupScore: score.groupScore,
     knockoutScore: score.knockoutScore,
     totalScore: score.totalScore,
+    // Surfaced so UIs can compute a per-user effective max
+    // (tournament.rules.totalMaximumPoints - forfeitedKnockoutPoints).
+    // Older Score rows that predate this column read back as 0.
+    forfeitedKnockoutPoints: score.forfeitedKnockoutPoints || 0,
     roundScores: score.roundBreakdown,
   };
 }
@@ -1952,12 +1961,14 @@ function serializeGlobalLeaderboardPlayer(user, scores = []) {
       acc.groupScore += score.groupScore || 0;
       acc.knockoutScore += score.knockoutScore || 0;
       acc.totalScore += score.totalScore || 0;
+      acc.forfeitedKnockoutPoints += score.forfeitedKnockoutPoints || 0;
       return acc;
     },
     {
       groupScore: 0,
       knockoutScore: 0,
       totalScore: 0,
+      forfeitedKnockoutPoints: 0,
     }
   );
 
@@ -1970,6 +1981,7 @@ function serializeGlobalLeaderboardPlayer(user, scores = []) {
     groupScore: totals.groupScore,
     knockoutScore: totals.knockoutScore,
     totalScore: totals.totalScore,
+    forfeitedKnockoutPoints: totals.forfeitedKnockoutPoints,
   };
 }
 
@@ -2054,6 +2066,7 @@ async function calculateGlobalLeaderboard() {
           groupScore: true,
           knockoutScore: true,
           totalScore: true,
+          forfeitedKnockoutPoints: true,
         },
       },
     },
@@ -2138,6 +2151,7 @@ async function persistScopeScores(tournamentId, scoringContext, options = {}) {
         groupScore: score.groupScore,
         knockoutScore: score.knockoutScore,
         totalScore: score.totalScore,
+        forfeitedKnockoutPoints: score.forfeitedKnockoutPoints || 0,
       },
       create: {
         userId: user.id,
@@ -2146,6 +2160,7 @@ async function persistScopeScores(tournamentId, scoringContext, options = {}) {
         groupScore: score.groupScore,
         knockoutScore: score.knockoutScore,
         totalScore: score.totalScore,
+        forfeitedKnockoutPoints: score.forfeitedKnockoutPoints || 0,
       },
     });
   });

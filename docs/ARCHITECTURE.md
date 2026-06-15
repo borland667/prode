@@ -421,6 +421,7 @@ The Prisma schema currently contains:
 `Score`
 
 - persisted group, knockout, and total scores by scope
+- also persists `forfeitedKnockoutPoints` — `pointsPerCorrect` summed across knockout matches whose recorded participants did not include the user's stored pick (see §10.2)
 
 `TournamentPrimaryEntry`
 
@@ -489,6 +490,15 @@ The current seeded tournaments use linearly increasing values through the bracke
 
 - `groupCount * 4`
 - the sum of all `round.matches.length * round.pointsPerCorrect`
+
+A knockout match is treated as **unscoreable** for a given user when their stored `predictedWinner` is a team that did not actually play the match. This happens when the user's upstream group placement turned out wrong and the corrected seeding routed different teams into the bracket slot — for example, the user predicted `1A = MEX` and picked MEX to win `1A vs 3B/C/D`, but the real `1A` was Korea, so the match was played as `KOR vs HAI`. MEX never played. The match contributes:
+
+- `0` to the user's earned `knockoutScore`
+- `0` to the user's per-user maximum-possible score (`pointsPerCorrect` is added to `forfeitedKnockoutPoints` instead)
+
+The user is therefore neither rewarded nor penalised for a pick they could not have made correctly. The effective per-user max is `tournament.rules.totalMaximumPoints - score.forfeitedKnockoutPoints`. The user's literal stored prediction is preserved — this is purely a scoring-time skip — and the Predict wizard's bracket view re-resolves the slot using the official `group.result` so the user sees the real matchup going forward.
+
+The skip rule only fires once a knockout match has both a recorded `winner` and known participants (`selectedHomeTeamId`/`selectedAwayTeamId`). Matches that have not been played yet are not affected, regardless of upstream group state.
 
 ### 10.3 Score Calculation
 
