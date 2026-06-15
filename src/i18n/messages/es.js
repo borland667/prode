@@ -344,6 +344,10 @@ export const ES = {
     sfPts: 'SF',
     finalPts: 'Final',
     total: 'Total',
+    effectiveMaxTooltip:
+      'Puntaje / tu máximo posible. Los partidos de eliminación cuyos equipos reales no incluyen tu pick guardado quedan fuera de tu máximo.',
+    effectiveMaxNote:
+      'El total muestra puntaje / máximo posible por usuario. Los partidos de eliminación cuyos equipos reales no incluyen tu pick guardado quedan fuera de tu máximo.',
     you: 'Tú',
     prizePool: 'Fondo de Premios',
     participants: 'Participantes',

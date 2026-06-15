@@ -68,6 +68,12 @@ Working:
   advanced; knockout matches whose participants did not include the
   user's stored pick are tracked as `forfeitedKnockoutPoints` and
   excluded from their per-user maximum-possible score
+- tournament and league leaderboards render the Total column as
+  `score / per-user maximum possible`
+  (`tournament.rules.totalMaximumPoints − forfeitedKnockoutPoints`)
+  with an inline footnote when any player has forfeited points; the
+  global leaderboard and profile still display earned totals only
+  because a cross-tournament maximum is not yet exposed
 
 ### 2.4 League Participation
 

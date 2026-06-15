@@ -346,6 +346,10 @@ export const PT = {
     sfPts: 'Semi.',
     finalPts: 'Final',
     total: 'Total',
+    effectiveMaxTooltip:
+      'Pontuação / seu máximo possível. Os jogos de mata-mata cujas equipes reais não incluem o seu palpite guardado ficam fora do seu máximo.',
+    effectiveMaxNote:
+      'O total mostra pontuação / máximo possível por usuário. Os jogos de mata-mata cujas equipes reais não incluem o seu palpite guardado ficam fora do seu máximo.',
     you: 'Você',
     prizePool: 'Premiação',
     participants: 'Participantes',

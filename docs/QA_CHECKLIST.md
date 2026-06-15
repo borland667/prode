@@ -275,6 +275,13 @@ Expected:
 - tournament leaderboard reflects tournament-scope scores
 - round columns match the structure
 - prize UI only appears when enabled
+- the Total column renders as `score / per-user max`. When no group has
+  closed with corrected seeding yet, every row's max equals
+  `tournament.rules.totalMaximumPoints`. After a group is closed and at
+  least one user has a knockout pick whose actual participants did not
+  include their stored team, that row's max drops by
+  `pointsPerCorrect` for each such match and an explanatory footnote
+  appears below the table
 
 ## 15. League Leaderboard
 
@@ -287,6 +294,8 @@ Expected:
 
 - league leaderboard is filtered to that league
 - tournament leaderboard is not replaced by league-only results
+- the Total column on the league board renders the same
+  `score / per-user max` treatment as the tournament leaderboard
 
 ## 16. League Prediction Copy Flow
 
