@@ -310,7 +310,7 @@ export const NL = {
     incompleteGroups: 'Vul alle vereiste groepsplaatsingen in',
     incompleteRounds: 'Selecteer winnaars voor alle wedstrijden',
     kickoffStarted: 'Wedstrijd begonnen — voorspelling vergrendeld',
-    groupLocked: 'Groep vergrendeld — eerste wedstrijd is begonnen',
+    groupLocked: 'Groep vergrendeld — laatste groepswedstrijd is begonnen',
     actualWinner: 'Werkelijke winnaar',
     actualStandings: 'Werkelijke stand',
     duplicateGroupTeams: 'Elke groepsplaatsing moet verschillende teams gebruiken',

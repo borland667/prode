@@ -308,7 +308,7 @@ export const EN = {
     incompleteGroups: 'Please complete all required group placements',
     incompleteRounds: 'Please select winners for all matches',
     kickoffStarted: 'Kickoff started — picks locked',
-    groupLocked: 'Group locked — first match kicked off',
+    groupLocked: 'Group locked — last group match kicked off',
     actualWinner: 'Actual winner',
     actualStandings: 'Actual standings',
     duplicateGroupTeams: 'Each group placement must use different teams',

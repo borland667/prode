@@ -331,11 +331,18 @@ The rules in `api/locking.cjs`:
 - a knockout match locks the moment `match.matchDate <= now`
 - a match also locks if an admin has flipped `Match.predictionsClosed`
   to `true` via `PATCH /api/tournaments/:id/matches/:matchId` (admin-only)
-- a group's 1°/2°/3° prediction locks as soon as any of its group-stage
-  matches between two of its teams has locked — by kickoff time or by an
-  admin closing one of them
+- a group's 1°/2°/3° placement prediction stays editable while at least
+  one of its group-stage matches between two of its teams is still
+  unlocked; the group only locks once *every* such match has kicked off
+  or been manually closed by an admin, i.e. as the group's final match
+  begins. This is deliberately the latest possible per-match-safe
+  cutoff so users can keep refining their placement picks throughout
+  the group stage — by the time the last match kicks off, one fixture
+  is still uncertain, so placement remains a genuine prediction
 - a match with `matchDate = null` and `predictionsClosed = false` stays
-  open until the importer or admin acts on it
+  open until the importer or admin acts on it; a group that contains
+  such a match therefore also stays open until that match is scheduled
+  or closed
 
 `serializeRounds` and `serializeGroups` attach `predictionLocked: boolean`
 to every match and group in the API response so clients can render those
