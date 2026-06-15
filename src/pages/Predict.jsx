@@ -100,6 +100,27 @@ export default function Predict() {
       prediction?.predictedWinner || '',
     ])
   );
+  // Group placement card stays editable only while the group is open. Once
+  // the admin has published the official `group.result`, downstream bracket
+  // slots (1A, 2B, 3A/B/C/D, ...) must resolve to the *real* finishers so
+  // the user is not asked to pick a winner among teams who did not advance.
+  // The user's stored placement pick is preserved untouched — scoring still
+  // reads from `groupPredictions` — this only changes which teams fill the
+  // knockout slots in the wizard's display.
+  const effectiveGroupSelections = (() => {
+    const merged = { ...groupPredictions };
+    for (const group of groups) {
+      const officialResult = group.result;
+      if (officialResult?.first && officialResult?.second) {
+        merged[group.id] = {
+          first: officialResult.first,
+          second: officialResult.second,
+          third: officialResult.third || '',
+        };
+      }
+    }
+    return merged;
+  })();
   const steps = tournament
     ? [
         {
@@ -388,7 +409,7 @@ export default function Predict() {
               round={activeStep.round}
               groups={groups}
               rounds={rounds}
-              groupPredictions={groupPredictions}
+              groupPredictions={effectiveGroupSelections}
               knockoutPredictions={knockoutPredictions}
               knockoutWinnerSelections={knockoutWinnerSelections}
               teamMap={teamMap}

@@ -62,6 +62,12 @@ Working:
 - live group standings table derived from finished match scores
   (P / W / D / L / GF / GA / GD / Pts), with an optional toggle to view
   the same table populated by the current user's predicted ordering
+- once a group has an official saved result, the Predict wizard's
+  downstream knockout slots (1A, 2B, 3A/B/C/D, ...) re-resolve to the
+  real finishers so the user picks a winner among teams that actually
+  advanced; knockout matches whose participants did not include the
+  user's stored pick are tracked as `forfeitedKnockoutPoints` and
+  excluded from their per-user maximum-possible score
 
 ### 2.4 League Participation
 
