@@ -310,7 +310,7 @@ export const IT = {
     incompleteGroups: 'Completa tutti i posizionamenti richiesti nei gironi',
     incompleteRounds: 'Seleziona i vincitori per tutti gli incontri',
     kickoffStarted: 'Partita iniziata — pronostico bloccato',
-    groupLocked: 'Girone bloccato — la prima partita è iniziata',
+    groupLocked: 'Girone bloccato — è iniziata l\'ultima partita del girone',
     actualWinner: 'Vincitore reale',
     actualStandings: 'Classifica reale',
     duplicateGroupTeams: 'Ogni posizione nel girone deve usare squadre diverse',

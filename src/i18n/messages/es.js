@@ -308,7 +308,7 @@ export const ES = {
     incompleteGroups: 'Completa todas las posiciones requeridas de cada grupo',
     incompleteRounds: 'Selecciona ganadores para todos los enfrentamientos',
     kickoffStarted: 'Empezó el partido — pronóstico bloqueado',
-    groupLocked: 'Grupo bloqueado — ya arrancó el primer partido',
+    groupLocked: 'Grupo bloqueado — ya arrancó el último partido del grupo',
     actualWinner: 'Ganador real',
     actualStandings: 'Posiciones reales',
     duplicateGroupTeams: 'Cada posicion del grupo debe tener un equipo distinto',

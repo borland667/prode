@@ -180,18 +180,26 @@ Locking is strictly per match. There is no tournament-wide kill switch.
 
 1. Set the `matchDate` on one knockout match to a timestamp in the past
    (database edit or via the importer).
-2. Set the `matchDate` on one group-stage match to a timestamp in the past.
-3. Reload the prediction wizard as a normal user.
-4. Submit the wizard with deliberately changed picks for the locked match
-   and the locked group, plus changes to still-open matches and groups.
+2. Set the `matchDate` on **one** group-stage match to a timestamp in
+   the past, leaving the rest of that group's matches in the future.
+3. Set the `matchDate` on **every** group-stage match for a second
+   group to a timestamp in the past.
+4. Reload the prediction wizard as a normal user.
+5. Submit the wizard with deliberately changed picks for the locked
+   knockout match, both groups' 1°/2°/3° selectors, and a still-open
+   match.
 
 Expected:
 
 - locked knockout match renders read-only with a "kickoff started" pill
-- locked group's 1°/2°/3° selectors are disabled with a "group locked" pill
+- the first group (only one match started) stays editable — its
+  1°/2°/3° selectors remain enabled and submitted changes persist
+- the second group (every match has started) is locked: its 1°/2°/3°
+  selectors are disabled with a "group locked — last group match
+  kicked off" pill, and submitted changes do NOT overwrite the
+  existing rows in the DB
 - the random-fill button does not overwrite locked tiles in the UI
-- after submit, the locked match's predicted winner is unchanged in the DB
-- the locked group's 1°/2°/3° rows are unchanged in the DB
+- after submit, the locked match's predicted winner is unchanged
 - unlocked matches and groups reflect the new picks
 - progression validation still runs against the merged set (locked
   upstream + new downstream picks)
@@ -212,7 +220,8 @@ Expected:
 - the match renders read-only with a "kickoff started" pill even though
   the kickoff time has not passed
 - if the closed match is a group-stage match, the corresponding group's
-  1°/2°/3° selectors also lock
+  1°/2°/3° selectors only lock when *every* other group-stage match in
+  that group has also kicked off or been admin-closed
 - submitting the wizard does not change the closed match's stored pick
 - the admin "Reopen predictions" button restores the editable state and
   subsequent saves work normally
