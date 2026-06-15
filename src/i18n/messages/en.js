@@ -344,6 +344,10 @@ export const EN = {
     sfPts: 'SF',
     finalPts: 'Final',
     total: 'Total',
+    effectiveMaxTooltip:
+      'Score / your maximum possible. Knockout matches whose actual teams did not include your stored pick are excluded from your maximum.',
+    effectiveMaxNote:
+      'Total shows score / per-user maximum. Knockout matches whose actual teams did not include your stored pick are excluded from your maximum.',
     you: 'You',
     prizePool: 'Prize Pool',
     participants: 'Participants',

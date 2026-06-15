@@ -105,6 +105,15 @@ export default function Leaderboard() {
     ? currentLeague.description || t('leaderboard.leagueDescription')
     : tournamentName || t('home.noTournaments');
 
+  // The tournament-wide maximum a perfect bracket can score. We use it
+  // together with each player's `forfeitedKnockoutPoints` (knockout matches
+  // whose actual participants did not include the player's stored pick) to
+  // render a per-user effective max alongside the total.
+  const tournamentMaxPoints = tournament?.rules?.totalMaximumPoints || 0;
+  const someoneForfeited = players.some(
+    (player) => (player.forfeitedKnockoutPoints || 0) > 0
+  );
+
   if (loading) {
     return (
       <PageShell className="leaderboard-page min-h-[50vh] place-items-center">
@@ -291,6 +300,10 @@ export default function Leaderboard() {
                 <tbody>
                   {players.map((player, index) => {
                     const isCurrentUser = user?.id === player.userId;
+                    const forfeited = player.forfeitedKnockoutPoints || 0;
+                    const effectiveMax = tournamentMaxPoints
+                      ? Math.max(0, tournamentMaxPoints - forfeited)
+                      : 0;
 
                     return (
                       <tr
@@ -332,6 +345,14 @@ export default function Leaderboard() {
                         ))}
                         <td className="text-center font-bold text-emerald-400 text-lg">
                           {formatNumber(player.totalScore || 0)}
+                          {tournamentMaxPoints ? (
+                            <span
+                              className="text-slate-500 text-sm font-normal"
+                              title={t('leaderboard.effectiveMaxTooltip')}
+                            >
+                              {` / ${formatNumber(effectiveMax)}`}
+                            </span>
+                          ) : null}
                         </td>
                       </tr>
                     );
@@ -339,6 +360,11 @@ export default function Leaderboard() {
                 </tbody>
               </table>
             </div>
+            {someoneForfeited ? (
+              <p className="leaderboard-table-footnote">
+                {t('leaderboard.effectiveMaxNote')}
+              </p>
+            ) : null}
         </Panel>
       )}
     </PageShell>

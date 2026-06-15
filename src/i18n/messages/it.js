@@ -346,6 +346,10 @@ export const IT = {
     sfPts: 'Semi.',
     finalPts: 'Finale',
     total: 'Totale',
+    effectiveMaxTooltip:
+      'Punteggio / massimo possibile. Le partite a eliminazione le cui squadre reali non includono la tua scelta salvata sono escluse dal tuo massimo.',
+    effectiveMaxNote:
+      'Il totale mostra punteggio / massimo possibile per utente. Le partite a eliminazione le cui squadre reali non includono la tua scelta salvata sono escluse dal tuo massimo.',
     you: 'Tu',
     prizePool: 'Montepremi',
     participants: 'Partecipanti',
