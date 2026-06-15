@@ -4,8 +4,10 @@
 // frontend which matches and groups should render as read-only).
 //
 // Locking is strictly per-match. A match locks once its kickoff has passed
-// or an admin has flipped `predictionsClosed` on it; a group locks once any
-// of its group-stage matches has locked.
+// or an admin has flipped `predictionsClosed` on it; a group's 1°/2°/3°
+// placement card locks only once *every* one of its group-stage matches
+// has locked — so users can keep refining their placement picks as the
+// matchdays unfold, right up until the final match of the group kicks off.
 
 function toDate(value) {
   if (!value) {
@@ -51,23 +53,26 @@ function buildGroupCodeIndex(groups) {
   return codeToGroupId;
 }
 
-// A group's prediction (1st/2nd/3rd) is locked as soon as any group-stage
-// match between two of its teams has kicked off or been manually closed.
-// Once any match has been played you have new information, so re-ranking
-// would let you cheat.
+// A group's 1°/2°/3° placement prediction stays open while at least one
+// group-stage match between two of its teams is still editable. The group
+// locks only once *every* such match has kicked off or been manually
+// closed by an admin — i.e. when the final group match begins. A group
+// with no scheduled group-stage matches in the payload stays open.
 function isGroupPredictionLocked({ groupId, groupStageMatches, codeToGroupId, now }) {
   const moment = toDate(now) || new Date();
+  let sawMatchForGroup = false;
   for (const match of groupStageMatches || []) {
     const homeGroupId = match?.homeLabel ? codeToGroupId.get(match.homeLabel) : null;
     const awayGroupId = match?.awayLabel ? codeToGroupId.get(match.awayLabel) : null;
     if (homeGroupId !== groupId && awayGroupId !== groupId) {
       continue;
     }
-    if (isMatchPredictionLocked(match, moment)) {
-      return true;
+    sawMatchForGroup = true;
+    if (!isMatchPredictionLocked(match, moment)) {
+      return false;
     }
   }
-  return false;
+  return sawMatchForGroup;
 }
 
 function buildLockState({ rounds, groups, now } = {}) {

@@ -310,7 +310,7 @@ export const PT = {
     incompleteGroups: 'Complete todas as posições obrigatórias de cada grupo',
     incompleteRounds: 'Selecione os vencedores de todos os confrontos',
     kickoffStarted: 'Jogo começou — palpite bloqueado',
-    groupLocked: 'Grupo bloqueado — o primeiro jogo já começou',
+    groupLocked: 'Grupo bloqueado — o último jogo do grupo já começou',
     actualWinner: 'Vencedor real',
     actualStandings: 'Classificação real',
     duplicateGroupTeams: 'Cada posição do grupo deve usar times diferentes',

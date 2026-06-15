@@ -116,7 +116,7 @@ test('isMatchPredictionLocked uses kickoff time as the threshold', () => {
   );
 });
 
-test('isGroupPredictionLocked locks a group as soon as any of its matches kicks off', () => {
+test('isGroupPredictionLocked stays open while at least one group-stage match has not kicked off', () => {
   const { groups, rounds } = buildFixture();
   const groupStageMatches = rounds[0].matches;
   const codeToGroupId = buildGroupCodeIndex(groups);
@@ -128,8 +128,8 @@ test('isGroupPredictionLocked locks a group as soon as any of its matches kicks 
       codeToGroupId,
       now: REFERENCE_NOW,
     }),
-    true,
-    'group A is locked because MEX vs RSA has already been played'
+    false,
+    'group A is still open because KOR vs CZE has not kicked off yet, even though MEX vs RSA was already played'
   );
   assert.equal(
     isGroupPredictionLocked({
@@ -140,6 +140,43 @@ test('isGroupPredictionLocked locks a group as soon as any of its matches kicks 
     }),
     false,
     'group B is still open until CAN vs BIH kicks off'
+  );
+});
+
+test('isGroupPredictionLocked locks a group only after every group-stage match in the group has kicked off', () => {
+  const { groups } = buildFixture();
+  const codeToGroupId = buildGroupCodeIndex(groups);
+  const groupStageMatches = [
+    { id: 'm1', homeLabel: 'MEX', awayLabel: 'RSA', matchDate: '2026-06-11T20:00:00Z' },
+    { id: 'm2', homeLabel: 'KOR', awayLabel: 'CZE', matchDate: '2026-06-12T20:00:00Z' },
+    { id: 'm3', homeLabel: 'MEX', awayLabel: 'KOR', matchDate: '2026-06-15T17:59:59Z' },
+  ];
+
+  assert.equal(
+    isGroupPredictionLocked({
+      groupId: 'group-a',
+      groupStageMatches,
+      codeToGroupId,
+      now: REFERENCE_NOW,
+    }),
+    true,
+    'group A locks once every one of its group-stage matches has kicked off'
+  );
+});
+
+test('isGroupPredictionLocked stays open when the group has no group-stage matches in the payload', () => {
+  const groups = [{ id: 'group-x', teams: [{ id: 't-xyz', code: 'XYZ' }] }];
+  const codeToGroupId = buildGroupCodeIndex(groups);
+
+  assert.equal(
+    isGroupPredictionLocked({
+      groupId: 'group-x',
+      groupStageMatches: [],
+      codeToGroupId,
+      now: REFERENCE_NOW,
+    }),
+    false,
+    'a group with no group-stage matches in the payload is treated as still open'
   );
 });
 
@@ -183,8 +220,34 @@ test('buildLockState collects all locked match and group ids', () => {
   );
   assert.deepEqual(
     [...state.lockedGroupIds].sort(),
+    [],
+    'neither group locks yet: each still has at least one group-stage match that has not kicked off'
+  );
+});
+
+test('buildLockState locks a group once every one of its group-stage matches has kicked off', () => {
+  const { groups } = buildFixture();
+  const rounds = [
+    {
+      id: 'round-gs',
+      name: 'group_stage',
+      matches: [
+        { id: 'm-a-1', homeLabel: 'MEX', awayLabel: 'RSA', matchDate: '2026-06-11T20:00:00Z' },
+        { id: 'm-a-2', homeLabel: 'KOR', awayLabel: 'CZE', matchDate: '2026-06-12T20:00:00Z' },
+        { id: 'm-a-3', homeLabel: 'MEX', awayLabel: 'KOR', matchDate: '2026-06-15T17:59:59Z' },
+        // Group B still has a future match.
+        { id: 'm-b-1', homeLabel: 'CAN', awayLabel: 'BIH', matchDate: '2026-06-11T20:00:00Z' },
+        { id: 'm-b-2', homeLabel: 'QAT', awayLabel: 'SUI', matchDate: '2026-06-30T20:00:00Z' },
+      ],
+    },
+  ];
+
+  const state = buildLockState({ rounds, groups, now: REFERENCE_NOW });
+
+  assert.deepEqual(
+    [...state.lockedGroupIds].sort(),
     ['group-a'],
-    'should lock group A because MEX vs RSA has been played'
+    'only group A locks because all of its group-stage matches have started'
   );
 });
 
@@ -222,7 +285,7 @@ test('isMatchPredictionLocked treats predictionsClosed=true as locked regardless
   );
 });
 
-test('isGroupPredictionLocked locks a group when a group-stage match is manually closed', () => {
+test('isGroupPredictionLocked locks a group when every group-stage match is manually closed', () => {
   const groups = [
     {
       id: 'group-c',
@@ -232,7 +295,9 @@ test('isGroupPredictionLocked locks a group when a group-stage match is manually
       ],
     },
   ];
-  const groupStageMatches = [
+  const codeToGroupId = buildGroupCodeIndex(groups);
+
+  const allClosed = [
     {
       id: 'm-future-closed',
       homeLabel: 'ARG',
@@ -241,16 +306,41 @@ test('isGroupPredictionLocked locks a group when a group-stage match is manually
       predictionsClosed: true,
     },
   ];
-  const codeToGroupId = buildGroupCodeIndex(groups);
-
   assert.equal(
     isGroupPredictionLocked({
       groupId: 'group-c',
-      groupStageMatches,
+      groupStageMatches: allClosed,
       codeToGroupId,
       now: REFERENCE_NOW,
     }),
     true,
-    'closing a single group-stage match locks the whole group'
+    'closing the only group-stage match for the group locks the group'
+  );
+
+  const mixed = [
+    {
+      id: 'm-future-closed',
+      homeLabel: 'ARG',
+      awayLabel: 'AUS',
+      matchDate: '2027-01-01T00:00:00Z',
+      predictionsClosed: true,
+    },
+    {
+      id: 'm-future-open',
+      homeLabel: 'ARG',
+      awayLabel: 'AUS',
+      matchDate: '2027-01-02T00:00:00Z',
+      predictionsClosed: false,
+    },
+  ];
+  assert.equal(
+    isGroupPredictionLocked({
+      groupId: 'group-c',
+      groupStageMatches: mixed,
+      codeToGroupId,
+      now: REFERENCE_NOW,
+    }),
+    false,
+    'closing only one of two group-stage matches does NOT lock the group'
   );
 });
