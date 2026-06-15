@@ -346,6 +346,10 @@ export const NL = {
     sfPts: 'Half',
     finalPts: 'Finale',
     total: 'Totaal',
+    effectiveMaxTooltip:
+      'Score / jouw maximaal mogelijke. Knock-outwedstrijden waarvan de echte teams jouw opgeslagen keuze niet bevatten, tellen niet mee voor jouw maximum.',
+    effectiveMaxNote:
+      'Totaal toont score / persoonlijk maximum. Knock-outwedstrijden waarvan de echte teams jouw opgeslagen keuze niet bevatten, tellen niet mee voor jouw maximum.',
     you: 'Jij',
     prizePool: 'Prijzenpot',
     participants: 'Deelnemers',
